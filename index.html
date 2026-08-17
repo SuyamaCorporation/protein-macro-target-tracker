@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>プロテイン＆マクロ栄養素 目標トラッカー</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  .progress-bar { transition: width 0.4s ease; }
+  .over { background: #fca5a5; }
+</style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+<div class="max-w-2xl mx-auto p-4">
+  <h1 class="text-2xl font-bold text-center mb-2">💪 マクロ栄養素トラッカー</h1>
+
+  <!-- Setup -->
+  <div id="setup-panel" class="bg-white rounded-2xl shadow p-5 mb-4">
+    <h2 class="font-bold text-gray-700 mb-3">プロフィール設定</h2>
+    <div class="grid grid-cols-2 gap-3 mb-3">
+      <div>
+        <label class="text-xs text-gray-500 block mb-1">体重（kg）</label>
+        <input id="weight" type="number" value="70" min="30" max="200" class="w-full border-2 border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:border-indigo-400" aria-label="体重">
+      </div>
+      <div>
+        <label class="text-xs text-gray-500 block mb-1">目標</label>
+        <select id="goal" class="w-full border-2 border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:border-indigo-400" aria-label="目標を選択">
+          <option value="bulk">筋肥大</option>
+          <option value="cut">減量</option>
+          <option value="maintain">維持</option>
+        </select>
+      </div>
+    </div>
+    <button id="set-profile-btn" class="w-full bg-indigo-500 hover:bg-indigo-600 text-white py-2 rounded-xl font-bold" aria-label="目標を設定">目標を設定</button>
+  </div>
+
+  <!-- Target display -->
+  <div id="target-panel" class="hidden bg-white rounded-2xl shadow p-5 mb-4">
+    <h2 class="font-bold text-gray-700 mb-3">本日の目標</h2>
+    <div class="grid grid-cols-4 gap-2 mb-4">
+      <div class="text-center">
+        <div class="text-xs text-gray-400">カロリー</div>
+        <div class="font-bold text-lg" id="tgt-cal">0</div>
+        <div class="text-xs text-gray-400">kcal</div>
+      </div>
+      <div class="text-center">
+        <div class="text-xs text-blue-500">タンパク質</div>
+        <div class="font-bold text-lg text-blue-600" id="tgt-protein">0g</div>
+      </div>
+      <div class="text-center">
+        <div class="text-xs text-orange-500">炭水化物</div>
+        <div class="font-bold text-lg text-orange-600" id="tgt-carb">0g</div>
+      </div>
+      <div class="text-center">
+        <div class="text-xs text-yellow-600">脂質</div>
+        <div class="font-bold text-lg text-yellow-600" id="tgt-fat">0g</div>
+      </div>
+    </div>
+
+    <!-- Progress bars -->
+    <div class="space-y-3">
+      <div>
+        <div class="flex justify-between text-xs text-gray-500 mb-1"><span>カロリー</span><span><span id="cur-cal">0</span> / <span id="max-cal">0</span> kcal</span></div>
+        <div class="h-4 bg-gray-100 rounded-full overflow-hidden"><div id="bar-cal" class="progress-bar h-full bg-gray-400 rounded-full" style="width:0%"></div></div>
+      </div>
+      <div>
+        <div class="flex justify-between text-xs text-blue-600 mb-1"><span>タンパク質</span><span><span id="cur-protein">0</span> / <span id="max-protein">0</span> g</span></div>
+        <div class="h-4 bg-blue-50 rounded-full overflow-hidden"><div id="bar-protein" class="progress-bar h-full bg-blue-500 rounded-full" style="width:0%"></div></div>
+      </div>
+      <div>
+        <div class="flex justify-between text-xs text-orange-500 mb-1"><span>炭水化物</span><span><span id="cur-carb">0</span> / <span id="max-carb">0</span> g</span></div>
+        <div class="h-4 bg-orange-50 rounded-full overflow-hidden"><div id="bar-carb" class="progress-bar h-full bg-orange-400 rounded-full" style="width:0%"></div></div>
+      </div>
+      <div>
+        <div class="flex justify-between text-xs text-yellow-600 mb-1"><span>脂質</span><span><span id="cur-fat">0</span> / <span id="max-fat">0</span> g</span></div>
+        <div class="h-4 bg-yellow-50 rounded-full overflow-hidden"><div id="bar-fat" class="progress-bar h-full bg-yellow-400 rounded-full" style="width:0%"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Food input -->
+  <div id="food-panel" class="hidden bg-white rounded-2xl shadow p-5 mb-4">
+    <h2 class="font-bold text-gray-700 mb-3">食事を記録</h2>
+    <div class="grid grid-cols-2 gap-2 mb-3">
+      <div class="col-span-2">
+        <label class="text-xs text-gray-500 block mb-1">食品名</label>
+        <input id="food-name" type="text" placeholder="例: 鶏むね肉 100g" class="w-full border-2 border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:border-indigo-400" aria-label="食品名">
+      </div>
+      <div>
+        <label class="text-xs text-blue-500 block mb-1">タンパク質 (g)</label>
+        <input id="food-protein" type="number" value="0" min="0" class="w-full border-2 border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:border-indigo-400" aria-label="タンパク質">
+      </div>
+      <div>
+        <label class="text-xs text-orange-500 block mb-1">炭水化物 (g)</label>
+        <input id="food-carb" type="number" value="0" min="0" class="w-full border-2 border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:border-indigo-400" aria-label="炭水化物">
+      </div>
+      <div>
+        <label class="text-xs text-yellow-600 block mb-1">脂質 (g)</label>
+        <input id="food-fat" type="number" value="0" min="0" class="w-full border-2 border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:border-indigo-400" aria-label="脂質">
+      </div>
+      <div>
+        <label class="text-xs text-gray-500 block mb-1">カロリー (kcal)</label>
+        <input id="food-cal" type="number" value="0" min="0" class="w-full border-2 border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:border-indigo-400" aria-label="カロリー">
+      </div>
+    </div>
+    <div class="flex gap-2">
+      <button id="auto-cal-btn" class="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 py-2 rounded-xl text-sm font-bold" aria-label="カロリー自動計算">カロリー自動計算</button>
+      <button id="add-food-btn" class="flex-1 bg-green-500 hover:bg-green-600 text-white py-2 rounded-xl font-bold" aria-label="追加">追加</button>
+    </div>
+  </div>
+
+  <!-- Food log -->
+  <div id="log-panel" class="hidden bg-white rounded-2xl shadow p-5">
+    <h2 class="font-bold text-gray-700 mb-3">本日の食事ログ</h2>
+    <div id="food-log-list" class="space-y-2"></div>
+  </div>
+</div>
+
+<script>
+function escapeHtml(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+const GOALS = {
+  bulk:    { protein:2.0, carb:5.0, fat:1.0, label:'筋肥大' },
+  cut:     { protein:2.2, carb:2.0, fat:0.8, label:'減量' },
+  maintain:{ protein:1.6, carb:3.5, fat:0.9, label:'維持' },
+};
+
+let targets = { cal:0, protein:0, carb:0, fat:0 };
+let foods = [];
+const TODAY = new Date().toLocaleDateString('ja');
+
+function loadFoods(){
+  const stored = JSON.parse(localStorage.getItem('macro-foods-'+TODAY)||'[]');
+  foods = stored;
+}
+function saveFoods(){
+  localStorage.setItem('macro-foods-'+TODAY, JSON.stringify(foods));
+}
+
+document.getElementById('set-profile-btn').addEventListener('click',()=>{
+  const w = parseFloat(document.getElementById('weight').value)||70;
+  const goal = document.getElementById('goal').value;
+  const g = GOALS[goal];
+  targets.protein = Math.round(w * g.protein);
+  targets.carb    = Math.round(w * g.carb);
+  targets.fat     = Math.round(w * g.fat);
+  targets.cal     = Math.round(targets.protein*4 + targets.carb*4 + targets.fat*9);
+
+  localStorage.setItem('macro-profile', JSON.stringify({w, goal}));
+
+  document.getElementById('tgt-cal').textContent=targets.cal;
+  document.getElementById('tgt-protein').textContent=targets.protein+'g';
+  document.getElementById('tgt-carb').textContent=targets.carb+'g';
+  document.getElementById('tgt-fat').textContent=targets.fat+'g';
+  document.getElementById('max-cal').textContent=targets.cal;
+  document.getElementById('max-protein').textContent=targets.protein;
+  document.getElementById('max-carb').textContent=targets.carb;
+  document.getElementById('max-fat').textContent=targets.fat;
+
+  document.getElementById('target-panel').classList.remove('hidden');
+  document.getElementById('food-panel').classList.remove('hidden');
+  document.getElementById('log-panel').classList.remove('hidden');
+  updateProgress();
+  renderFoodLog();
+});
+
+document.getElementById('auto-cal-btn').addEventListener('click',()=>{
+  const p=parseFloat(document.getElementById('food-protein').value)||0;
+  const c=parseFloat(document.getElementById('food-carb').value)||0;
+  const f=parseFloat(document.getElementById('food-fat').value)||0;
+  document.getElementById('food-cal').value=Math.round(p*4+c*4+f*9);
+});
+
+document.getElementById('add-food-btn').addEventListener('click',()=>{
+  const name=document.getElementById('food-name').value.trim();
+  if(!name){ alert('食品名を入力してください'); return; }
+  const protein=parseFloat(document.getElementById('food-protein').value)||0;
+  const carb   =parseFloat(document.getElementById('food-carb').value)||0;
+  const fat    =parseFloat(document.getElementById('food-fat').value)||0;
+  const cal    =parseFloat(document.getElementById('food-cal').value)||0;
+  foods.push({ id:Date.now(), name:escapeHtml(name.substring(0,50)), protein, carb, fat, cal });
+  saveFoods();
+  document.getElementById('food-name').value='';
+  ['food-protein','food-carb','food-fat','food-cal'].forEach(id=>document.getElementById(id).value=0);
+  updateProgress();
+  renderFoodLog();
+});
+
+function updateProgress(){
+  const totals = foods.reduce((acc,f)=>{
+    acc.protein+=f.protein; acc.carb+=f.carb; acc.fat+=f.fat; acc.cal+=f.cal; return acc;
+  },{protein:0,carb:0,fat:0,cal:0});
+
+  const fields = [
+    ['cal','gray-400'],['protein','blue-500'],['carb','orange-400'],['fat','yellow-400']
+  ];
+  fields.forEach(([key])=>{
+    const cur=Math.round(totals[key]), max=targets[key]||1;
+    document.getElementById('cur-'+key).textContent=cur;
+    const pct=Math.min(100, Math.round(cur/max*100));
+    const bar=document.getElementById('bar-'+key);
+    bar.style.width=pct+'%';
+    bar.className = pct>=100
+      ? 'progress-bar h-full rounded-full bg-red-400'
+      : 'progress-bar h-full rounded-full ' + (key==='cal'?'bg-gray-400':key==='protein'?'bg-blue-500':key==='carb'?'bg-orange-400':'bg-yellow-400');
+  });
+}
+
+function renderFoodLog(){
+  const list=document.getElementById('food-log-list');
+  if(!foods.length){ list.innerHTML='<div class="text-gray-400 text-sm text-center py-4">まだ記録がありません</div>'; return; }
+  list.innerHTML='';
+  [...foods].reverse().forEach(f=>{
+    const div=document.createElement('div');
+    div.className='flex items-center gap-3 bg-gray-50 rounded-xl px-3 py-2 text-sm';
+    div.innerHTML=`<div class="flex-1 font-medium">${escapeHtml(f.name)}</div>
+      <div class="text-xs text-gray-500 flex gap-2">
+        <span class="text-blue-500">P:${f.protein}g</span>
+        <span class="text-orange-500">C:${f.carb}g</span>
+        <span class="text-yellow-600">F:${f.fat}g</span>
+        <span class="text-gray-500">${f.cal}kcal</span>
+      </div>
+      <button class="text-red-400 hover:text-red-600 ml-2 text-xs" data-del="${f.id}" aria-label="削除">✕</button>`;
+    div.querySelector('[data-del]').addEventListener('click',e=>{
+      foods=foods.filter(x=>x.id!==parseInt(e.target.dataset.del));
+      saveFoods(); updateProgress(); renderFoodLog();
+    });
+    list.appendChild(div);
+  });
+}
+
+// Restore profile
+const savedProfile = JSON.parse(localStorage.getItem('macro-profile')||'null');
+if(savedProfile){
+  document.getElementById('weight').value=savedProfile.w;
+  document.getElementById('goal').value=savedProfile.goal;
+  loadFoods();
+  document.getElementById('set-profile-btn').click();
+} else {
+  loadFoods();
+}
+</script>
+</body>
+</html>
